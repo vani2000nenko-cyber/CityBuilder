@@ -1,4 +1,7 @@
 {
-  "key.citybuilder.open_catalog": "Открыть каталог городского строительства",
-  "key.category.citybuilder.controls": "Городское строительство"
+  "key.citybuilder.open_catalog": "Открыть каталог MeCityBuilder",
+  "key.citybuilder.place": "Установить постройку",
+  "key.citybuilder.rotate": "Повернуть постройку",
+  "key.citybuilder.cancel": "Отменить установку",
+  "key.category.citybuilder.controls": "MeCityBuilder — управление городом"
 }

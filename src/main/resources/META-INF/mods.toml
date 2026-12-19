@@ -5,7 +5,7 @@ license="MIT"
 [[mods]]
 modId="citybuilder"
 version="0.1.0"
-displayName="Каталог городского строительства"
+displayName="MeCityBuilder"
 authors="CityBuilder"
 description="""Инструмент для проектирования современных городов из стандартных блоков Minecraft. Не добавляет собственные блоки, предметы или сущности."""
 

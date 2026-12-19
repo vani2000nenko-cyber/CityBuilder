@@ -20,18 +20,22 @@ public final class ClientModEvents {
             Identifier.fromNamespaceAndPath(CityBuilderMod.MOD_ID, "controls")
     );
 
-    public static final KeyMapping OPEN_CATALOG = new KeyMapping(
-            "key.citybuilder.open_catalog",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_G,
-            CATEGORY
-    );
+    public static final KeyMapping OPEN_CATALOG = mapping("key.citybuilder.open_catalog", GLFW.GLFW_KEY_G);
+    public static final KeyMapping PLACE_PLACEMENT = mapping("key.citybuilder.place", GLFW.GLFW_KEY_P);
+    public static final KeyMapping ROTATE_PLACEMENT = mapping("key.citybuilder.rotate", GLFW.GLFW_KEY_R);
+    public static final KeyMapping CANCEL_PLACEMENT = mapping("key.citybuilder.cancel", GLFW.GLFW_KEY_X);
 
-    private ClientModEvents() {
+    private ClientModEvents() { }
+
+    private static KeyMapping mapping(String translationKey, int defaultKey) {
+        return new KeyMapping(translationKey, InputConstants.Type.KEYSYM, defaultKey, CATEGORY);
     }
 
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(OPEN_CATALOG);
+        event.register(PLACE_PLACEMENT);
+        event.register(ROTATE_PLACEMENT);
+        event.register(CANCEL_PLACEMENT);
     }
 }

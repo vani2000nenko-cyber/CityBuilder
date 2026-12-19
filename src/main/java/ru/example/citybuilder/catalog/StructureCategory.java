@@ -6,7 +6,8 @@ public enum StructureCategory {
     APARTMENT_BUILDINGS("Многоквартирные дома"),
     PRIVATE_HOUSES("Современные частные дома"),
     SHOPS("Магазины"),
-    SHOPPING_CENTERS("Торговые центры");
+    SHOPPING_CENTERS("Торговые центры"),
+    RURAL("Деревенские постройки");
 
     private final String title;
 

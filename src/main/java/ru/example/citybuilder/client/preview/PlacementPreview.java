@@ -3,7 +3,6 @@ package ru.example.citybuilder.client.preview;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.phys.Vec3;
 
 public final class PlacementPreview {
     private static boolean active;
@@ -22,7 +21,6 @@ public final class PlacementPreview {
             return;
         }
         preset = selectedPreset;
-        Vec3 look = minecraft.player.getLookAngle();
         BlockPos playerPos = minecraft.player.blockPosition();
         Direction forward = Direction.fromYRot(minecraft.player.getYRot());
         anchor = playerPos.relative(forward, 5).below();
@@ -33,6 +31,17 @@ public final class PlacementPreview {
 
     public static void stop() {
         active = false;
+    }
+
+    /** Обновляет точку установки по поверхности, на которую сейчас наведён прицел. */
+    public static void updateFromLook() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!active || minecraft.player == null || minecraft.level == null) return;
+        var hit = minecraft.player.pick(64.0D, 1.0F, false);
+        if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit
+                && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            anchor = blockHit.getBlockPos().relative(blockHit.getDirection());
+        }
     }
 
     public static boolean isActive() {

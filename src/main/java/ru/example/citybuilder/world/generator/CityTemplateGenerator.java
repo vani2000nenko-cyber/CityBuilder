@@ -27,23 +27,27 @@ public final class CityTemplateGenerator {
         Objects.requireNonNull(presetName, "presetName");
 
         String name = presetName.toLowerCase(Locale.ROOT);
-        if (name.contains("дорог") || name.contains("улиц") || name.contains("перекрёст")
+        if (name.contains("дорог") || name.contains("улиц") || name.contains("проспект") || name.contains("перекрёст")
                 || name.contains("переход") || name.contains("поворот")) {
             return road(level, anchor, rotation, name);
         }
         if (name.contains("парк") || name.contains("сквер") || name.contains("площад")
                 || name.contains("алле") || name.contains("детск")) {
-            return park(level, anchor, rotation);
+            return park(level, anchor, rotation, name);
         }
         if (name.contains("коттедж") || name.contains("частн") || name.contains("гараж")
-                || name.contains("одноэтаж") || name.contains("двухэтаж")) {
+                || name.contains("одноэтаж") || name.contains("двухэтаж") || name.contains("таунхаус")
+                || name.contains("плоской крышей")) {
             return cottage(level, anchor, rotation, name);
         }
         if (name.contains("магазин") || name.contains("продукт")) {
-            return shop(level, anchor, rotation);
+            return shop(level, anchor, rotation, name);
         }
         if (name.contains("торгов") || name.contains("тц")) {
-            return mall(level, anchor, rotation);
+            return mall(level, anchor, rotation, name);
+        }
+        if (name.contains("сельск") || name.contains("деревен")) {
+            return ruralHouse(level, anchor, rotation, name);
         }
         return apartment(level, anchor, rotation, name);
     }
@@ -54,15 +58,26 @@ public final class CityTemplateGenerator {
         Site s = new Site(level, pos, width, depth, rotation);
         s.fill(0, 0, 0, width - 1, 0, depth - 1, "smooth_stone");
         for (int z = 0; z < depth; z++) {
-            for (int x = 2; x < width - 2; x++) s.block(x, 0, z, "gray_concrete");
+            for (int x = 2; x < width - 2; x++) {
+                if (name.contains("поворот") && z >= depth / 2 && x < width / 2 + 1) continue;
+                s.block(x, 0, z, "gray_concrete");
+            }
             s.block(1, 0, z, "stone_bricks");
             s.block(width - 2, 0, z, "stone_bricks");
             s.block(0, 0, z, "smooth_stone_slab");
             s.block(width - 1, 0, z, "smooth_stone_slab");
         }
-        for (int z = 3; z < depth - 2; z += 7) {
-            for (int x = 2; x < width - 2; x++) {
-                if (x == width / 2 || x == width / 2 - 1) s.block(x, 0, z, "white_concrete");
+        if (name.contains("проспект")) {
+            for (int z = 2; z < depth - 2; z++) {
+                s.fill(width / 2 - 1, 0, z, width / 2, 0, z, "smooth_stone");
+                if (z % 8 == 4) {
+                    s.fill(width / 2 - 1, 1, z, width / 2, 1, z, "moss_block");
+                    s.block(width / 2, 2, z, "oak_leaves");
+                }
+            }
+        } else {
+            for (int z = 3; z < depth - 2; z += 7) {
+                s.fill(width / 2 - 1, 0, z, width / 2, 0, z, "white_concrete");
             }
         }
         if (name.contains("переход") || name.contains("перекрёст")) {
@@ -78,7 +93,7 @@ public final class CityTemplateGenerator {
         return s.changed;
     }
 
-    private static int park(ServerLevel level, BlockPos pos, int rotation) {
+    private static int park(ServerLevel level, BlockPos pos, int rotation, String name) {
         int size = 25;
         Site s = new Site(level, pos, size, size, rotation);
         s.fill(0, 0, 0, size - 1, 0, size - 1, "grass_block");
@@ -103,18 +118,42 @@ public final class CityTemplateGenerator {
         bench(s, 9, 18, true);
         for (int z : new int[]{3, 8, 16, 21}) lamp(s, 12, 0, z);
         for (int x : new int[]{3, 8, 16, 21}) lamp(s, x, 0, 12);
+        if (name.contains("детск")) {
+            s.fill(3, 0, 16, 8, 0, 21, "red_concrete");
+            s.fill(4, 1, 17, 7, 1, 20, "yellow_concrete");
+            for (int x : new int[]{4, 7}) {
+                s.block(x, 2, 18, "iron_bars");
+                s.block(x, 3, 18, "iron_bars");
+                s.block(x, 4, 18, "red_concrete");
+            }
+            s.fill(16, 0, 17, 21, 0, 21, "light_blue_concrete");
+            for (int z = 18; z <= 20; z++) s.block(18, 1, z, "oak_fence");
+        }
+        if (name.contains("площадь")) {
+            s.fill(4, 0, 4, 8, 0, 8, "red_terracotta");
+            s.fill(16, 0, 4, 20, 0, 8, "yellow_terracotta");
+            s.fill(4, 0, 16, 8, 0, 20, "blue_terracotta");
+            s.fill(16, 0, 16, 20, 0, 20, "white_concrete");
+        }
         return s.changed;
     }
 
     private static int apartment(ServerLevel level, BlockPos pos, int rotation, String name) {
-        int width = name.contains("девятиэтаж") ? 19 : 17;
-        int depth = 15;
-        int floors = name.contains("девятиэтаж") ? 9 : name.contains("многоэтаж") ? 8 : 6;
+        int width = name.contains("башня") || name.contains("современный жк") ? 21 : name.contains("девятиэтаж") ? 19 : 17;
+        int depth = name.contains("башня") ? 17 : 15;
+        int floors = name.contains("пятиэтаж") ? 5 : name.contains("девятиэтаж") ? 9
+                : name.contains("двенадцатиэтаж") || name.contains("башня") ? 12
+                : name.contains("жк") ? 10 : name.contains("малоэтаж") ? 4 : 8;
         int height = floors * 3 + 2;
         Site s = new Site(level, pos, width, depth, rotation);
-        String body = name.contains("кирпич") ? "brick_block" : "light_gray_concrete";
-        String accent = name.contains("белорус") ? "red_terracotta" : "orange_terracotta";
-        String glass = "light_blue_stained_glass";
+        String body = name.contains("кирпич") ? "brick_block"
+                : name.contains("советская") ? "white_concrete"
+                : name.contains("башня") || name.contains("жк") ? "white_concrete" : "light_gray_concrete";
+        String accent = name.contains("белорус") ? "red_terracotta"
+                : name.contains("советская") ? "light_gray_concrete"
+                : name.contains("жк") ? "cyan_concrete" : "orange_terracotta";
+        String glass = name.contains("жк") || name.contains("башня")
+                ? "cyan_stained_glass" : "light_blue_stained_glass";
         s.fill(0, 0, 0, width - 1, 0, depth - 1, "smooth_stone");
         for (int y = 1; y <= height; y++) {
             for (int x = 1; x < width - 1; x++) {
@@ -203,11 +242,26 @@ public final class CityTemplateGenerator {
             s.block(x, 0, z, "oak_log");
             s.fill(x - 1, 1, z - 1, x + 1, 3, z + 1, "oak_leaves");
         }
+        if (name.contains("таунхаус")) {
+            s.fill(3, 1, 2, 6, 6, 12, "light_gray_concrete");
+            s.fill(4, 2, 2, 5, 3, 2, "cyan_stained_glass");
+            s.fill(3, 7, 2, 6, 7, 12, "blackstone");
+            s.fill(3, 8, 3, 6, 8, 11, "light_blue_stained_glass");
+            s.fill(7, 1, 2, 7, 6, 12, "blackstone");
+        }
+        if (name.contains("кубический")) {
+            s.fill(2, 8, 2, 12, 8, 12, "white_concrete");
+            s.fill(2, 4, 2, 2, 7, 2, "blackstone");
+            s.fill(12, 4, 2, 12, 7, 2, "blackstone");
+        }
         return s.changed;
     }
 
-    private static int shop(ServerLevel level, BlockPos pos, int rotation) {
-        int w = 19, d = 13;
+    private static int shop(ServerLevel level, BlockPos pos, int rotation, String name) {
+        int w = name.contains("супермаркет") ? 25 : 19;
+        int d = name.contains("супермаркет") ? 17 : 13;
+        String stripe = name.contains("у остановки") ? "green_concrete"
+                : name.contains("супермаркет") ? "red_concrete" : "orange_terracotta";
         Site s = new Site(level, pos, w, d, rotation);
         s.fill(0, 0, 0, w - 1, 0, d - 1, "smooth_stone");
         s.fill(2, 1, 2, 16, 1, 10, "polished_andesite");
@@ -221,16 +275,26 @@ public final class CityTemplateGenerator {
         s.fill(1, 5, 1, 17, 5, 11, "smooth_stone");
         // Контрастный козырёк, опоры, витрина и читаемая цветовая полоса фасада.
         s.fill(1, 6, 1, 17, 6, 11, "blackstone");
-        s.fill(2, 6, 1, 5, 6, 11, "orange_terracotta");
-        s.fill(13, 6, 1, 16, 6, 11, "orange_terracotta");
+        s.fill(2, 6, 1, 5, 6, 11, stripe);
+        s.fill(13, 6, 1, 16, 6, 11, stripe);
+        if (name.contains("угловой")) {
+            s.fill(2, 2, 2, 2, 4, 8, "cyan_stained_glass");
+            s.fill(3, 2, 8, 8, 4, 8, "cyan_stained_glass");
+        }
+        if (name.contains("у остановки")) {
+            s.fill(5, 0, 12, 13, 0, 12, "yellow_concrete");
+            s.fill(5, 1, 12, 13, 1, 12, "oak_slab");
+            for (int x : new int[]{5, 13}) s.block(x, 1, 12, "stone_brick_wall");
+        }
         for (int x : new int[]{2, 16}) s.fill(x, 1, 1, x, 6, 1, "quartz_pillar");
         s.fill(0, 0, 11, 18, 0, 12, "stone_bricks");
         for (int x : new int[]{3, 9, 15}) lamp(s, x, 0, 0);
         return s.changed;
     }
 
-    private static int mall(ServerLevel level, BlockPos pos, int rotation) {
-        int w = 31, d = 25;
+    private static int mall(ServerLevel level, BlockPos pos, int rotation, String name) {
+        int w = name.contains("крупный") ? 37 : 31;
+        int d = name.contains("крупный") ? 29 : 25;
         Site s = new Site(level, pos, w, d, rotation);
         s.fill(0, 0, 0, w - 1, 0, d - 1, "smooth_stone");
         // Просторный торговый зал, два уровня витражей и узнаваемый центральный атриум.
@@ -268,6 +332,42 @@ public final class CityTemplateGenerator {
             s.fill(x, 0, 4, x, 0, 19, "grass_block");
             for (int z : new int[]{6, 12, 18}) tree(s, x, z, 3);
         }
+        if (name.contains("парковкой")) {
+            s.fill(3, 0, 25, 27, 0, 28, "gray_concrete");
+            for (int x = 4; x < 27; x += 3) s.block(x, 0, 26, "white_concrete");
+            for (int x : new int[]{4, 12, 20, 27}) lamp(s, x, 0, 24);
+        }
+        if (name.contains("крупный")) {
+            s.fill(31, 0, 4, 35, 0, 23, "gray_concrete");
+            s.fill(32, 1, 4, 35, 6, 23, "light_gray_concrete");
+            s.fill(32, 2, 5, 32, 5, 22, "cyan_stained_glass");
+            s.fill(33, 7, 5, 34, 7, 22, "blackstone");
+        }
+        return s.changed;
+    }
+
+    private static int ruralHouse(ServerLevel level, BlockPos pos, int rotation, String name) {
+        Site s = new Site(level, pos, 13, 15, rotation);
+        s.fill(0, 0, 0, 12, 0, 14, "grass_block");
+        s.fill(2, 1, 2, 10, 4, 10, "oak_planks");
+        s.fill(2, 1, 2, 10, 1, 10, "stone_bricks");
+        s.fill(3, 2, 2, 4, 3, 2, "glass_pane");
+        s.fill(8, 2, 2, 9, 3, 2, "glass_pane");
+        s.block(6, 2, 2, "spruce_door");
+        for (int x : new int[]{2, 10}) for (int z : new int[]{2, 10}) {
+            s.fill(x, 5, z, x, 7, z, "spruce_log");
+        }
+        s.fill(1, 5, 1, 11, 5, 11, "spruce_planks");
+        s.fill(0, 6, 0, 12, 6, 12, "spruce_stairs");
+        s.fill(3, 0, 11, 8, 0, 14, "farmland");
+        s.fill(3, 1, 11, 8, 1, 14, "wheat");
+        if (name.contains("хозяйственным")) {
+            s.fill(1, 1, 12, 5, 3, 14, "oak_log");
+            s.fill(1, 4, 12, 5, 4, 14, "spruce_planks");
+            s.fill(10, 0, 3, 12, 0, 9, "gravel");
+            for (int z = 3; z <= 9; z += 2) s.block(10, 1, z, "oak_fence");
+        }
+        tree(s, 1, 2, 3);
         return s.changed;
     }
 

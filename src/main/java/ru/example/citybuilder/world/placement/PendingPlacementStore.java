@@ -5,7 +5,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Серверное временное состояние выбора постройки для конкретного игрока. */
+/** Временный выбор шаблона на встроенном/выделенном Forge-сервере. */
 public final class PendingPlacementStore {
     private static final Map<UUID, String> PENDING = new ConcurrentHashMap<>();
 
@@ -13,7 +13,7 @@ public final class PendingPlacementStore {
     }
 
     public static void select(ServerPlayer player, String templateId) {
-        if (templateId == null || templateId.length() > 128) return;
+        if (templateId == null || templateId.isBlank() || templateId.length() > 128) return;
         PENDING.put(player.getUUID(), templateId);
     }
 
