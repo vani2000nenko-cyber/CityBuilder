@@ -17,8 +17,8 @@ public final class ClientGameEvents {
     public static void onClientTick(TickEvent.ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         while (ClientModEvents.OPEN_CATALOG.consumeClick()) {
-            if (minecraft.player != null && minecraft.screen == null) {
-                minecraft.setScreen(new CityCatalogScreen());
+            if (minecraft.player != null && minecraft.gui.screen() == null) {
+                minecraft.gui.setScreen(new CityCatalogScreen());
             }
         }
     }

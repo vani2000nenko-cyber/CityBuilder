@@ -1,6 +1,6 @@
 package ru.example.citybuilder.client.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -15,7 +15,6 @@ public final class CityCatalogScreen extends Screen {
 
     private StructureCategory selectedCategory = StructureCategory.ROADS;
     private String selectedPreset = "Прямая городская улица";
-    private String status = "Выберите раздел, шаблон и нажмите «Подготовить»";
 
     public CityCatalogScreen() {
         super(Component.literal("Каталог городского строительства"));
@@ -25,9 +24,7 @@ public final class CityCatalogScreen extends Screen {
     protected void init() {
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
-        int categoryX = left + 10;
-        int categoryWidth = 174;
-        int y = top + 34;
+        int categoryY = top + 34;
 
         for (StructureCategory category : StructureCategory.values()) {
             StructureCategory captured = category;
@@ -35,33 +32,27 @@ public final class CityCatalogScreen extends Screen {
                     Component.literal(category.title()),
                     button -> {
                         this.selectedCategory = captured;
-                        List<String> presets = presetsFor(captured);
-                        this.selectedPreset = presets.get(0);
-                        this.status = "Раздел выбран: " + captured.title();
+                        this.selectedPreset = presetsFor(captured).get(0);
                         this.rebuildWidgets();
                     }
-            ).bounds(categoryX, y, categoryWidth, 23).build());
-            y += 26;
+            ).bounds(left + 10, categoryY, 174, 23).build());
+            categoryY += 26;
         }
 
         int contentX = left + 198;
         int contentWidth = PANEL_WIDTH - 210;
-        List<String> presets = presetsFor(this.selectedCategory);
         int presetY = top + 60;
-        for (String preset : presets) {
+        for (String preset : presetsFor(this.selectedCategory)) {
             String captured = preset;
             this.addRenderableWidget(Button.builder(
                     Component.literal(preset),
-                    button -> {
-                        this.selectedPreset = captured;
-                        this.status = "Шаблон выбран: " + captured;
-                    }
+                    button -> this.selectedPreset = captured
             ).bounds(contentX, presetY, contentWidth, 22).build());
             presetY += 25;
         }
 
         this.addRenderableWidget(Button.builder(
-                Component.literal("Показать голограмму"),
+                Component.literal("Показать предпросмотр"),
                 button -> {
                     PlacementPreview.start(this.selectedPreset);
                     this.onClose();
@@ -86,32 +77,19 @@ public final class CityCatalogScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
-
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
+
         graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xE820242B);
         graphics.fill(left, top, left + PANEL_WIDTH, top + 25, 0xFF303943);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, top + 8, 0xFFFFFF);
-        graphics.drawString(this.font, "Разделы", left + 12, top + 27, 0xD8DEE9, false);
-        graphics.drawString(this.font, this.selectedCategory.title(), left + 198, top + 37, 0xFFFFFF, false);
-        graphics.drawString(this.font, "Стиль оформления: " + this.styleLabel(), left + 198, top + 165, 0xC8D0DA, false);
-        graphics.drawString(this.font, "Стрелки: сдвиг   R: поворот", left + 198, top + 204, 0xAAB4C0, false);
-        graphics.drawString(this.font, "Page Up / Down: высота   Esc: отмена", left + 10, top + PANEL_HEIGHT - 17, 0xAAB4C0, false);
+        graphics.centeredText(this.font, this.title, this.width / 2, top + 8, 0xFFFFFFFF);
+        graphics.text(this.font, "Разделы", left + 12, top + 27, 0xFFD8DEE9, false);
+        graphics.text(this.font, this.selectedCategory.title(), left + 198, top + 37, 0xFFFFFFFF, false);
+        graphics.text(this.font, "Стрелки — сдвиг; R — поворот", left + 198, top + 204, 0xFFAAB4C0, false);
+        graphics.text(this.font, "Page Up / Down — высота; Esc — отмена", left + 10, top + PANEL_HEIGHT - 17, 0xFFAAB4C0, false);
 
-        super.render(graphics, mouseX, mouseY, partialTick);
-    }
-
-    private String styleLabel() {
-        return switch (this.selectedCategory) {
-            case APARTMENT_BUILDINGS -> this.selectedPreset.contains("Белорусская") ? "Белорусская застройка"
-                    : this.selectedPreset.contains("Российская") ? "Российская застройка" : "Современный";
-            case PRIVATE_HOUSES -> "Современный минимализм";
-            case SHOPS, SHOPPING_CENTERS -> "Современная коммерческая архитектура";
-            case PARKS -> "Городское озеленение";
-            case ROADS -> "Городская инфраструктура";
-        };
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
