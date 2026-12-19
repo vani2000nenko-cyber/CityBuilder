@@ -1,0 +1,20 @@
+# Gradle
+.gradle/
+build/
+
+# Run directories and generated game data
+run/
+run-data/
+src/generated/
+
+# IDEs
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
