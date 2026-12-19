@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[65,)"
+license="MIT"
+
+[[mods]]
+modId="citybuilder"
+version="0.1.0"
+displayName="Каталог городского строительства"
+authors="CityBuilder"
+description="""Инструмент для проектирования современных городов из стандартных блоков Minecraft. Не добавляет собственные блоки, предметы или сущности."""
+
+[[dependencies.citybuilder]]
+modId="forge"
+mandatory=true
+versionRange="[65,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.citybuilder]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.2,26.3,)"
+ordering="NONE"
+side="BOTH"
