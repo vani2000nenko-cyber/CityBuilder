@@ -26,20 +26,20 @@ public final class ClientGameEvents {
             PlacementPreview.updateFromLook();
             if (++statusTicks % 8 == 0) {
                 var target = PlacementPreview.anchor();
-                minecraft.player.displayClientMessage(Component.literal("Цель: " + target.getX() + ", "
+                minecraft.gui.hud.setOverlayMessage(Component.literal("Цель: " + target.getX() + ", "
                         + target.getY() + ", " + target.getZ() + " | Поворот: "
-                        + (PlacementPreview.rotation() * 90) + "° | P установить · R повернуть · X отменить"), true);
+                        + (PlacementPreview.rotation() * 90) + "° | P установить · R повернуть · X отменить"), false);
             }
             while (ClientModEvents.ROTATE_PLACEMENT.consumeClick()) PlacementPreview.rotate();
             while (ClientModEvents.PLACE_PLACEMENT.consumeClick()) {
                 CityNetwork.placeTemplate(PlacementPreview.rotation());
                 PlacementPreview.stop();
-                minecraft.player.displayClientMessage(Component.literal("Отправлена команда установки постройки."), true);
+                minecraft.gui.hud.setOverlayMessage(Component.literal("Отправлена команда установки постройки."), false);
             }
             while (ClientModEvents.CANCEL_PLACEMENT.consumeClick()) {
                 CityNetwork.cancelPlacement();
                 PlacementPreview.stop();
-                minecraft.player.displayClientMessage(Component.literal("Установка отменена."), true);
+                minecraft.gui.hud.setOverlayMessage(Component.literal("Установка отменена."), false);
             }
             return;
         }

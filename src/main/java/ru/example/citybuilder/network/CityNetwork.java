@@ -39,8 +39,8 @@ public final class CityNetwork {
                     ServerPlayer player = context.getSender();
                     if (player != null) {
                         PendingPlacementStore.select(player, message.templateId());
-                        player.displayClientMessage(Component.literal("Выбрано: " + message.templateId()
-                                + ". Наведите прицел и нажмите P для установки; R — поворот, X — отмена."), true);
+                        player.sendSystemMessage(Component.literal("Выбрано: " + message.templateId()
+                                + ". Наведите прицел и нажмите P для установки; R — поворот, X — отмена."));
                     }
                     context.setPacketHandled(true);
                 })
@@ -79,7 +79,7 @@ public final class CityNetwork {
 
         HitResult result = player.pick(64.0D, 1.0F, false);
         if (!(result instanceof BlockHitResult hit) || result.getType() != HitResult.Type.BLOCK) {
-            player.displayClientMessage(Component.literal("Нет подходящей поверхности в пределах 64 блоков."), true);
+            player.sendSystemMessage(Component.literal("Нет подходящей поверхности в пределах 64 блоков."));
             return;
         }
 
@@ -87,9 +87,9 @@ public final class CityNetwork {
         int rotation = Math.floorMod(player.getDirection().get2DDataValue() + extraRotation, 4);
         int changed = CityTemplateGenerator.place((ServerLevel) player.level(), anchor, templateId, rotation);
         PendingPlacementStore.clear(player);
-        player.displayClientMessage(Component.literal(changed > 0
+        player.sendSystemMessage(Component.literal(changed > 0
                 ? "Постройка установлена. Изменено блоков: " + changed
-                : "Постройка не установлена: проверьте место и выбранный шаблон."), true);
+                : "Постройка не установлена: проверьте место и выбранный шаблон."));
     }
 
     public static void selectTemplate(String templateId) {

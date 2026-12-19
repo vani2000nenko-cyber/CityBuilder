@@ -75,8 +75,8 @@ public final class CityCatalogScreen extends Screen {
                     PlacementPreview.start(this.selectedPreset);
                     net.minecraft.client.Minecraft.getInstance().gui.setScreen(null);
                     if (net.minecraft.client.Minecraft.getInstance().player != null) {
-                        net.minecraft.client.Minecraft.getInstance().player.displayClientMessage(
-                                Component.literal("Прицел наведите на поверхность. P — установить, R — повернуть, X — отменить."), true);
+                        net.minecraft.client.Minecraft.getInstance().gui.hud.setOverlayMessage(
+                                Component.literal("Прицел наведите на поверхность. P — установить, R — повернуть, X — отменить."), false);
                     }
                 }
         ).bounds(contentX, top + 185, contentWidth, 22).build());
