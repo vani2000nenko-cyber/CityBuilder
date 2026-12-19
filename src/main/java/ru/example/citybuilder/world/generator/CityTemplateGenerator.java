@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import ru.example.citybuilder.world.placement.PlacementUndoManager;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -45,9 +46,6 @@ public final class CityTemplateGenerator {
         }
         if (name.contains("торгов") || name.contains("тц")) {
             return mall(level, anchor, rotation, name);
-        }
-        if (name.contains("сельск") || name.contains("деревен")) {
-            return ruralHouse(level, anchor, rotation, name);
         }
         return apartment(level, anchor, rotation, name);
     }
@@ -212,16 +210,17 @@ public final class CityTemplateGenerator {
         String wall = name.contains("белорус") ? "white_concrete" : "calcite";
         s.fill(0, 0, 0, w - 1, 0, d - 1, "smooth_stone");
         s.fill(2, 1, 2, 12, 1, 12, "polished_andesite");
-        // Двухэтажный дом: тёмный цоколь, светлые стены и большие витражи гостиной.
-        s.fill(2, 1, 2, 12, 3, 12, wall);
+        // Полый объём с несущими стенами; внутри очищаем пространство под комнаты.
+        s.hollowBox(2, 1, 2, 12, 3, 12, wall);
         s.fill(2, 1, 2, 12, 1, 12, "deepslate_tiles");
+        // Двухэтажный дом: тёмный цоколь, светлые стены и большие витражи гостиной.
         s.fill(4, 2, 2, 9, 3, 2, "cyan_stained_glass");
         s.block(6, 2, 2, "white_concrete");
         s.block(8, 2, 2, "white_concrete");
         s.fill(3, 2, 12, 4, 3, 12, "light_blue_stained_glass");
         s.fill(10, 2, 12, 11, 3, 12, "light_blue_stained_glass");
         s.block(7, 2, 2, "spruce_door");
-        s.fill(3, 4, 3, 11, 7, 11, wall);
+        s.hollowBox(3, 4, 3, 11, 7, 11, wall);
         s.fill(4, 5, 3, 6, 6, 3, "light_blue_stained_glass");
         s.fill(8, 5, 3, 10, 6, 3, "light_blue_stained_glass");
         s.fill(4, 5, 11, 6, 6, 11, "light_blue_stained_glass");
@@ -265,7 +264,8 @@ public final class CityTemplateGenerator {
         Site s = new Site(level, pos, w, d, rotation);
         s.fill(0, 0, 0, w - 1, 0, d - 1, "smooth_stone");
         s.fill(2, 1, 2, 16, 1, 10, "polished_andesite");
-        s.fill(2, 1, 2, 16, 5, 10, "white_concrete");
+        s.hollowBox(2, 1, 2, 16, 5, 10, "white_concrete");
+        s.fill(3, 1, 3, 15, 1, 9, "polished_andesite");
         s.fill(3, 2, 2, 15, 4, 2, "light_blue_stained_glass");
         s.block(9, 2, 2, "white_concrete");
         s.block(9, 3, 2, "white_concrete");
@@ -298,14 +298,15 @@ public final class CityTemplateGenerator {
         Site s = new Site(level, pos, w, d, rotation);
         s.fill(0, 0, 0, w - 1, 0, d - 1, "smooth_stone");
         // Просторный торговый зал, два уровня витражей и узнаваемый центральный атриум.
-        s.fill(3, 1, 3, 27, 1, 20, "polished_andesite");
-        s.fill(3, 1, 3, 27, 5, 20, "white_concrete");
+        s.hollowBox(3, 1, 3, 27, 5, 20, "white_concrete");
+        s.fill(4, 1, 4, 26, 1, 19, "polished_andesite");
         s.fill(4, 2, 3, 26, 4, 3, "light_blue_stained_glass");
         s.fill(4, 2, 20, 26, 4, 20, "light_blue_stained_glass");
         s.fill(3, 2, 4, 3, 4, 19, "cyan_stained_glass");
         s.fill(27, 2, 4, 27, 4, 19, "cyan_stained_glass");
         s.fill(4, 6, 4, 26, 6, 19, "smooth_stone");
-        s.fill(3, 7, 3, 27, 11, 20, "white_concrete");
+        s.hollowBox(3, 7, 3, 27, 11, 20, "white_concrete");
+        s.fill(4, 7, 4, 26, 7, 19, "polished_andesite");
         s.fill(4, 8, 3, 26, 10, 3, "cyan_stained_glass");
         s.fill(4, 8, 20, 26, 10, 20, "cyan_stained_glass");
         s.fill(3, 8, 4, 3, 10, 19, "light_blue_stained_glass");
@@ -346,31 +347,6 @@ public final class CityTemplateGenerator {
         return s.changed;
     }
 
-    private static int ruralHouse(ServerLevel level, BlockPos pos, int rotation, String name) {
-        Site s = new Site(level, pos, 13, 15, rotation);
-        s.fill(0, 0, 0, 12, 0, 14, "grass_block");
-        s.fill(2, 1, 2, 10, 4, 10, "oak_planks");
-        s.fill(2, 1, 2, 10, 1, 10, "stone_bricks");
-        s.fill(3, 2, 2, 4, 3, 2, "glass_pane");
-        s.fill(8, 2, 2, 9, 3, 2, "glass_pane");
-        s.block(6, 2, 2, "spruce_door");
-        for (int x : new int[]{2, 10}) for (int z : new int[]{2, 10}) {
-            s.fill(x, 5, z, x, 7, z, "spruce_log");
-        }
-        s.fill(1, 5, 1, 11, 5, 11, "spruce_planks");
-        s.fill(0, 6, 0, 12, 6, 12, "spruce_stairs");
-        s.fill(3, 0, 11, 8, 0, 14, "farmland");
-        s.fill(3, 1, 11, 8, 1, 14, "wheat");
-        if (name.contains("хозяйственным")) {
-            s.fill(1, 1, 12, 5, 3, 14, "oak_log");
-            s.fill(1, 4, 12, 5, 4, 14, "spruce_planks");
-            s.fill(10, 0, 3, 12, 0, 9, "gravel");
-            for (int z = 3; z <= 9; z += 2) s.block(10, 1, z, "oak_fence");
-        }
-        tree(s, 1, 2, 3);
-        return s.changed;
-    }
-
     private static void lamp(Site s, int x, int y, int z) {
         s.block(x, y + 1, z, "stone_brick_wall");
         s.block(x, y + 2, z, "iron_bars");
@@ -408,10 +384,14 @@ public final class CityTemplateGenerator {
         }
     }
 
+    private static final java.util.Map<String, BlockState> STATE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static BlockState state(String path) {
-        Identifier id = Identifier.withDefaultNamespace(path);
-        Block block = BuiltInRegistries.BLOCK.getValue(id);
-        return block.defaultBlockState();
+        return STATE_CACHE.computeIfAbsent(path, key -> {
+            Identifier id = Identifier.withDefaultNamespace(key);
+            Block block = BuiltInRegistries.BLOCK.getValue(id);
+            return block.defaultBlockState();
+        });
     }
 
     private static final class Site {
@@ -432,6 +412,10 @@ public final class CityTemplateGenerator {
         }
 
         private void block(int x, int y, int z, String blockId) {
+            blockState(x, y, z, state(blockId));
+        }
+
+        private void blockState(int x, int y, int z, BlockState nextState) {
             if (++writes > MAX_TEMPLATE_BLOCKS) return;
             int rx;
             int rz;
@@ -443,16 +427,34 @@ public final class CityTemplateGenerator {
             }
             BlockPos target = origin.offset(rx, y, rz);
             if (!level.isInWorldBounds(target) || target.getY() < level.getMinY() || target.getY() >= level.getMaxY()) return;
-            if (level.setBlock(target, state(blockId), Block.UPDATE_ALL)) changed++;
+            BlockState previousState = level.getBlockState(target);
+            if (previousState.equals(nextState)) return;
+            PlacementUndoManager.capture(level, target, previousState);
+            if (level.setBlock(target, nextState, Block.UPDATE_CLIENTS)) changed++;
+        }
+
+        /** Возводит оболочку здания и очищает внутренний объём до воздуха. */
+        private void hollowBox(int x1, int y1, int z1, int x2, int y2, int z2, String wallId) {
+            BlockState wall = state(wallId);
+            BlockState air = state("air");
+            for (int y = y1; y <= y2; y++) {
+                for (int z = z1; z <= z2; z++) {
+                    for (int x = x1; x <= x2; x++) {
+                        boolean shell = x == x1 || x == x2 || y == y1 || y == y2 || z == z1 || z == z2;
+                        blockState(x, y, z, shell ? wall : air);
+                    }
+                }
+            }
         }
 
         private void fill(int x1, int y1, int z1, int x2, int y2, int z2, String blockId) {
             int minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
             int minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
             int minZ = Math.min(z1, z2), maxZ = Math.max(z1, z2);
+            BlockState fillState = state(blockId);
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
-                    for (int x = minX; x <= maxX; x++) block(x, y, z, blockId);
+                    for (int x = minX; x <= maxX; x++) blockState(x, y, z, fillState);
                 }
             }
         }

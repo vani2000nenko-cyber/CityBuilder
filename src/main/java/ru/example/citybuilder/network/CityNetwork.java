@@ -14,6 +14,7 @@ import net.minecraftforge.network.SimpleChannel;
 import ru.example.citybuilder.CityBuilderMod;
 import ru.example.citybuilder.world.generator.CityTemplateGenerator;
 import ru.example.citybuilder.world.placement.PendingPlacementStore;
+import ru.example.citybuilder.world.placement.PlacementUndoManager;
 
 /** Клиент-серверные команды режима установки построек. */
 public final class CityNetwork {
@@ -85,7 +86,14 @@ public final class CityNetwork {
 
         BlockPos anchor = hit.getBlockPos().relative(hit.getDirection());
         int rotation = Math.floorMod(player.getDirection().get2DDataValue() + extraRotation, 4);
-        int changed = CityTemplateGenerator.place((ServerLevel) player.level(), anchor, templateId, rotation);
+        ServerLevel level = (ServerLevel) player.level();
+        PlacementUndoManager.begin(player.getUUID(), level);
+        int changed;
+        try {
+            changed = CityTemplateGenerator.place(level, anchor, templateId, rotation);
+        } finally {
+            PlacementUndoManager.finish(player.getUUID());
+        }
         PendingPlacementStore.clear(player);
         player.sendSystemMessage(Component.literal(changed > 0
                 ? "Постройка установлена. Изменено блоков: " + changed
