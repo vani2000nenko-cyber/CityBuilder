@@ -2,6 +2,8 @@ package ru.example.citybuilder.world.generator.road;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -109,9 +111,9 @@ public final class RoadGenerator {
 
     private static BlockState pavementState(int laneIndex, int roadWidth) {
         if (roadWidth >= 5 && laneIndex == roadWidth / 2) {
-            return Blocks.WHITE_CONCRETE.defaultBlockState();
+            return vanillaBlock("white_concrete").defaultBlockState();
         }
-        return Blocks.GRAY_CONCRETE.defaultBlockState();
+        return vanillaBlock("gray_concrete").defaultBlockState();
     }
 
     private static int placeCrosswalk(
@@ -134,10 +136,14 @@ public final class RoadGenerator {
             if (level.isInWorldBounds(pos)
                     && pos.getY() >= level.getMinY()
                     && pos.getY() < level.getMaxY()
-                    && level.setBlock(pos, Blocks.WHITE_CONCRETE.defaultBlockState(), Block.UPDATE_ALL)) {
+                    && level.setBlock(pos, vanillaBlock("white_concrete").defaultBlockState(), Block.UPDATE_ALL)) {
                 changed++;
             }
         }
         return changed;
+    }
+
+    private static Block vanillaBlock(String path) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(path));
     }
 }

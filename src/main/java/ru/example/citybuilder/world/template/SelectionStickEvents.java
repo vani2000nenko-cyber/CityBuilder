@@ -2,13 +2,14 @@ package ru.example.citybuilder.world.template;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ru.example.citybuilder.CityBuilderMod;
 
@@ -26,53 +27,62 @@ public final class SelectionStickEvents {
     }
 
     @SubscribeEvent
-    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !isSelectionStick(event.getItemStack())) {
-            return;
+    public static boolean onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!isSelectionStick(event.getItemStack())) {
+            return false;
         }
 
-        event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        UUID playerId = player.getUUID();
-
-        if (player.isShiftKeyDown()) {
-            BlockPos first = POS1.get(playerId);
-            BlockPos second = POS2.get(playerId);
-            if (first == null || second == null) {
-                player.displayClientMessage(Component.literal("Сначала задайте обе точки: ПКМ — первая, ЛКМ — вторая."), true);
-                return;
+        if (event.getEntity() instanceof ServerPlayer player) {
+            UUID playerId = player.getUUID();
+            if (player.isShiftKeyDown()) {
+                BlockPos first = POS1.get(playerId);
+                BlockPos second = POS2.get(playerId);
+                if (first == null || second == null) {
+                    player.sendSystemMessage(Component.literal(
+                            "Сначала задайте обе точки: ПКМ — первая, ЛКМ — вторая."
+                    ));
+                } else {
+                    PlayerTemplateManager.capture(player, first, second);
+                }
+            } else {
+                BlockPos selected = event.getPos().immutable();
+                POS1.put(playerId, selected);
+                player.sendSystemMessage(Component.literal(
+                        "Первая точка выделения: " + format(selected)
+                ));
             }
-            PlayerTemplateManager.capture(player, first, second);
-            return;
         }
-
-        BlockPos selected = event.getPos().immutable();
-        POS1.put(playerId, selected);
-        player.displayClientMessage(Component.literal("Первая точка выделения: " + format(selected)), true);
+        return true;
     }
 
     @SubscribeEvent
-    public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !isSelectionStick(event.getItemStack())) {
-            return;
+    public static boolean onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+        if (!isSelectionStick(event.getItemStack())) {
+            return false;
         }
 
-        event.setCanceled(true);
-        UUID playerId = player.getUUID();
-        if (player.isShiftKeyDown()) {
-            int turns = rotationFromYaw(player.getYRot());
-            PlayerTemplateManager.paste(player, event.getPos().immutable(), turns);
-            return;
+        if (event.getEntity() instanceof ServerPlayer player) {
+            UUID playerId = player.getUUID();
+            if (player.isShiftKeyDown()) {
+                int turns = rotationFromYaw(player.getYRot());
+                PlayerTemplateManager.paste(player, event.getPos().immutable(), turns);
+            } else if (event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
+                BlockPos selected = event.getPos().immutable();
+                POS2.put(playerId, selected);
+                player.sendSystemMessage(Component.literal(
+                        "Вторая точка выделения: " + format(selected)
+                ));
+            }
         }
-
-        BlockPos selected = event.getPos().immutable();
-        POS2.put(playerId, selected);
-        player.displayClientMessage(Component.literal("Вторая точка выделения: " + format(selected)), true);
+        return true;
     }
 
     private static boolean isSelectionStick(ItemStack stack) {
-        return stack.is(Items.STICK) && stack.hasCustomHoverName()
-                && WAND_NAME.equals(stack.getHoverName().getString());
+        Component customName = stack.get(DataComponents.CUSTOM_NAME);
+        return stack.is(Items.STICK)
+                && customName != null
+                && WAND_NAME.equals(customName.getString());
     }
 
     private static String format(BlockPos pos) {

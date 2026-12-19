@@ -1,6 +1,7 @@
 package ru.example.citybuilder.world.template;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,10 +26,9 @@ public final class PlayerTemplateManager {
         long volume = (long) sizeX * sizeY * sizeZ;
 
         if (sizeX > MAX_AXIS || sizeY > MAX_AXIS || sizeZ > MAX_AXIS || volume > MAX_BLOCKS) {
-            player.displayClientMessage(
-                    net.minecraft.network.chat.Component.literal("Выделение слишком большое: максимум 64 блока по оси и 32768 блоков всего."),
-                    true
-            );
+            player.sendSystemMessage(Component.literal(
+                    "Выделение слишком большое: максимум 64 блока по оси и 32768 блоков всего."
+            ));
             return false;
         }
 
@@ -37,35 +37,35 @@ public final class PlayerTemplateManager {
                 Math.min(first.getY(), second.getY()),
                 Math.min(first.getZ(), second.getZ())
         );
+        ServerLevel level = (ServerLevel) player.level();
         BlockState[] states = new BlockState[(int) volume];
         int index = 0;
         for (int y = 0; y < sizeY; y++) {
             for (int z = 0; z < sizeZ; z++) {
                 for (int x = 0; x < sizeX; x++) {
-                    states[index++] = player.serverLevel().getBlockState(min.offset(x, y, z));
+                    states[index++] = level.getBlockState(min.offset(x, y, z));
                 }
             }
         }
 
         TEMPLATES.put(player.getUUID(), new Template(sizeX, sizeY, sizeZ, states));
-        player.displayClientMessage(
-                net.minecraft.network.chat.Component.literal("Шаблон скопирован: " + sizeX + "×" + sizeY + "×" + sizeZ + " блоков. Он хранится до остановки сервера."),
-                false
-        );
+        player.sendSystemMessage(Component.literal(
+                "Шаблон скопирован: " + sizeX + "×" + sizeY + "×" + sizeZ
+                        + " блоков. Он хранится до остановки сервера."
+        ));
         return true;
     }
 
     public static boolean paste(ServerPlayer player, BlockPos destination, int quarterTurns) {
         Template template = TEMPLATES.get(player.getUUID());
         if (template == null) {
-            player.displayClientMessage(
-                    net.minecraft.network.chat.Component.literal("Сначала выделите область и скопируйте её: присядьте и нажмите ПКМ."),
-                    true
-            );
+            player.sendSystemMessage(Component.literal(
+                    "Сначала выделите область и скопируйте её: присядьте и нажмите ПКМ."
+            ));
             return false;
         }
 
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = (ServerLevel) player.level();
         int normalizedTurns = Math.floorMod(quarterTurns, 4);
         int index = 0;
         for (int y = 0; y < template.sizeY; y++) {
@@ -103,10 +103,7 @@ public final class PlayerTemplateManager {
             }
         }
 
-        player.displayClientMessage(
-                net.minecraft.network.chat.Component.literal("Шаблон установлен из ванильных блоков."),
-                false
-        );
+        player.sendSystemMessage(Component.literal("Шаблон установлен из ванильных блоков."));
         return true;
     }
 
