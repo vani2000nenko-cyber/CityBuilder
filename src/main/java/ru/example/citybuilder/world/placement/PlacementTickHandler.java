@@ -20,14 +20,14 @@ public final class PlacementTickHandler {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent.Post event) {
-        ServerPlayer player = (ServerPlayer) event.getEntity();
-        if (player.level().isClientSide()) return;
+        if (!(event.player() instanceof ServerPlayer player)) return;
         String templateId = PendingPlacementStore.get(player);
         if (templateId == null) return;
 
         HitResult hit = player.pick(MAX_DISTANCE, 1.0F, false);
         if (hit.getType() != HitResult.Type.BLOCK) return;
         BlockPos placeAt = ((BlockHitResult) hit).getBlockPos().relative(((BlockHitResult) hit).getDirection());
-        CityTemplateGenerator.place((ServerLevel) player.level(), templateId, placeAt, player.getDirection());
+        CityTemplateGenerator.place((ServerLevel) player.level(), placeAt, templateId,
+                player.getDirection().get2DDataValue());
     }
 }
