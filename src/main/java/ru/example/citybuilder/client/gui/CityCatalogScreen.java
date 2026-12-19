@@ -55,7 +55,7 @@ public final class CityCatalogScreen extends Screen {
                 Component.literal("Показать предпросмотр"),
                 button -> {
                     PlacementPreview.start(this.selectedPreset);
-                    this.onClose();
+                    net.minecraft.client.Minecraft.getInstance().gui.setScreen(new PlacementControlScreen());
                 }
         ).bounds(contentX, top + 185, contentWidth, 22).build());
 

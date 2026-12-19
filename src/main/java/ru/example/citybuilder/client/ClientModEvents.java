@@ -12,7 +12,7 @@ import ru.example.citybuilder.CityBuilderMod;
 
 @Mod.EventBusSubscriber(
         modid = CityBuilderMod.MOD_ID,
-        bus = Mod.EventBusSubscriber.Bus.MOD,
+        bus = Mod.EventBusSubscriber.Bus.FORGE,
         value = Dist.CLIENT
 )
 public final class ClientModEvents {
